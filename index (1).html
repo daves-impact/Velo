@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velo — Dressed with Intention</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Syne:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #ffffff;
+    --gold: #c9a96e;
+    --gold-light: #e8d5b0;
+    --muted: rgba(255,255,255,0.55);
+    --dark-gray: #1e1c19;
+    --border: rgba(255,255,255,0.12);
+    --gold-border: rgba(201,169,110,0.25);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 3rem;
+    transition: background 0.4s, border-bottom 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gold-border);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    color: var(--white);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.75;
+    transition: opacity 0.3s;
+  }
+  .nav-links a:hover { opacity: 1; }
+
+  .nav-burger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+    background: none;
+    border: none;
+  }
+  .nav-burger span {
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--white);
+    transition: transform 0.3s, opacity 0.3s;
+  }
+  .nav-burger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .nav-burger.open span:nth-child(2) { opacity: 0; }
+  .nav-burger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--black);
+    z-index: 99;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5rem;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    color: var(--white);
+    text-decoration: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    opacity: 0.85;
+    transition: opacity 0.3s, color 0.3s;
+  }
+  .mobile-menu a:hover { opacity: 1; color: var(--gold); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 8rem 3rem 6rem;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.3s;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 6vw, 7rem);
+    font-weight: 300;
+    line-height: 0.95;
+    color: var(--white);
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.5s;
+  }
+  .hero-title em { font-style: italic; color: var(--gold-light); }
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--white);
+    opacity: 0;
+    margin-top: 2rem;
+    line-height: 1.7;
+    max-width: 340px;
+    animation: fadeUp 1s ease forwards 0.7s;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    margin-top: 3rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.9s;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--black);
+    border: none;
+    padding: 1rem 2.5rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.3s, transform 0.2s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 1rem 2.5rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: border-color 0.3s, color 0.3s, transform 0.2s;
+    white-space: nowrap;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+  .hero-right { position: relative; overflow: hidden; opacity: 0; animation: fadeIn 1.4s ease forwards 0.4s; }
+  .hero-image-wrapper { width: 100%; height: 100%; position: relative; overflow: hidden; }
+  .hero-image-wrapper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, var(--black) 0%, transparent 35%);
+    z-index: 1;
+  }
+  .hero-image-placeholder {
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #1a1814 0%, #2a2420 50%, #1c1a17 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .placeholder-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    color: var(--white);
+    text-transform: uppercase;
+    opacity: 0.3;
+  }
+  .placeholder-cross { width: 60px; height: 60px; position: relative; }
+  .placeholder-cross::before, .placeholder-cross::after {
+    content: '';
+    position: absolute;
+    background: var(--gold);
+    opacity: 0.3;
+  }
+  .placeholder-cross::before { width: 1px; height: 100%; left: 50%; }
+  .placeholder-cross::after { width: 100%; height: 1px; top: 50%; }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    z-index: 10;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 1.4s;
+  }
+  .hero-scroll span {
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--white);
+    opacity: 0.5;
+    writing-mode: vertical-rl;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: var(--gold);
+    animation: scrollPulse 2s ease infinite;
+  }
+
+  /* MARQUEE */
+  .marquee-section {
+    border-top: 1px solid var(--gold-border);
+    border-bottom: 1px solid var(--gold-border);
+    padding: 1.1rem 0;
+    overflow: hidden;
+    background: var(--dark-gray);
+  }
+  .marquee-track { display: flex; width: max-content; animation: marquee 20s linear infinite; }
+  .marquee-item {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    padding-right: 2.5rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--white);
+    opacity: 0.6;
+    white-space: nowrap;
+  }
+  .marquee-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--gold); opacity: 0.6; flex-shrink: 0; }
+
+  /* ABOUT */
+  .about {
+    padding: 8rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .about-label { font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 2rem; }
+  .about-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.2rem, 3.5vw, 4rem); font-weight: 300; line-height: 1.1; color: var(--white); }
+  .about-title em { font-style: italic; color: var(--gold-light); }
+  .about-text { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; line-height: 1.85; color: var(--white); opacity: 0.75; font-style: italic; margin-top: 2rem; }
+  .about-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .about-stat { border-top: 1px solid var(--gold-border); padding-top: 1.5rem; }
+  .stat-number { font-family: 'Cormorant Garamond', serif; font-size: 3rem; font-weight: 300; color: var(--gold); line-height: 1; }
+  .stat-label { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--white); opacity: 0.5; margin-top: 0.5rem; }
+
+  /* COLLECTION */
+  .collection { padding: 2rem 3rem 8rem; }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 3.5rem;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-bottom: 3.5rem;
+    gap: 1rem;
+  }
+  .section-label { font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.75rem; }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 3vw, 3.2rem); font-weight: 300; color: var(--white); }
+  .view-all {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(255,255,255,0.4);
+    padding-bottom: 0.2rem;
+    opacity: 0.7;
+    white-space: nowrap;
+    align-self: flex-end;
+    transition: opacity 0.3s, border-color 0.3s, color 0.3s;
+  }
+  .view-all:hover { opacity: 1; border-color: var(--gold); color: var(--gold); }
+
+  .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; max-width: 1400px; margin: 0 auto; }
+
+  /* Product card — clickable */
+  .product-card {
+    cursor: pointer;
+    position: relative;
+  }
+  .product-image {
+    width: 100%;
+    aspect-ratio: 3/4;
+    background: var(--dark-gray);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 1.2rem;
+  }
+  .product-image-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: transform 0.6s ease;
+  }
+  .product-card:hover .product-image-inner { transform: scale(1.04); }
+
+  /* Hover overlay on card image */
+  .product-hover-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10,10,10,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    z-index: 2;
+  }
+  .product-card:hover .product-hover-overlay { opacity: 1; }
+  .product-hover-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.6);
+    padding: 0.7rem 1.5rem;
+  }
+
+  .product-placeholder-num { font-family: 'Cormorant Garamond', serif; font-size: 4rem; font-weight: 300; color: rgba(255,255,255,0.08); line-height: 1; }
+  .product-placeholder-tag { font-size: 0.58rem; letter-spacing: 0.25em; text-transform: uppercase; color: rgba(255,255,255,0.2); }
+  .product-tag { position: absolute; top: 1rem; left: 1rem; background: var(--gold); color: var(--black); font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; padding: 0.3rem 0.7rem; font-weight: 600; z-index: 3; }
+  .product-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 400; color: var(--white); margin-bottom: 0.3rem; }
+  .product-desc { font-size: 0.62rem; letter-spacing: 0.12em; color: var(--white); opacity: 0.45; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .product-price { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--gold); }
+
+  /* ── MODAL ── */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(4px);
+  }
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: #141210;
+    border: 1px solid var(--gold-border);
+    width: 100%;
+    max-width: 480px;
+    padding: 3rem;
+    position: relative;
+    transform: translateY(20px);
+    transition: transform 0.35s ease;
+  }
+  .modal-backdrop.open .modal { transform: translateY(0); }
+
+  .modal-close {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    background: none;
+    border: none;
+    color: var(--white);
+    opacity: 0.4;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+    padding: 0.25rem;
+    transition: opacity 0.2s;
+  }
+  .modal-close:hover { opacity: 1; }
+
+  .modal-eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .modal-product-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+
+  .modal-product-detail {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--white);
+    opacity: 0.45;
+    margin-bottom: 0.4rem;
+  }
+
+  .modal-product-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    color: var(--gold);
+    margin-bottom: 2rem;
+  }
+
+  .modal-divider {
+    width: 100%;
+    height: 1px;
+    background: var(--gold-border);
+    margin-bottom: 2rem;
+  }
+
+  .modal-message-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--white);
+    opacity: 0.45;
+    margin-bottom: 0.75rem;
+  }
+
+  .modal-message-preview {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    padding: 1rem 1.25rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    font-style: italic;
+    color: var(--white);
+    opacity: 0.75;
+    line-height: 1.65;
+    margin-bottom: 1.75rem;
+  }
+
+  .modal-whatsapp-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 100%;
+    background: #25D366;
+    color: #000;
+    border: none;
+    padding: 1rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.3s, transform 0.2s;
+  }
+  .modal-whatsapp-btn:hover { background: #20c05a; transform: translateY(-1px); }
+  .modal-whatsapp-icon { width: 18px; height: 18px; fill: #000; flex-shrink: 0; }
+
+  .modal-note {
+    text-align: center;
+    font-size: 0.6rem;
+    color: var(--white);
+    opacity: 0.3;
+    margin-top: 1rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* ORDER SECTION */
+  .order { background: var(--dark-gray); padding: 8rem 3rem; border-top: 1px solid var(--gold-border); border-bottom: 1px solid var(--gold-border); }
+  .order-inner { max-width: 960px; margin: 0 auto; text-align: center; }
+  .order-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.2rem, 4vw, 4rem); font-weight: 300; color: var(--white); margin-bottom: 1rem; }
+  .order-sub { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-style: italic; color: var(--white); opacity: 0.6; margin-bottom: 5rem; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3rem; margin-bottom: 4rem; }
+  .step { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
+  .step-num { width: 56px; height: 56px; border: 1px solid var(--gold-border); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 300; color: var(--gold); flex-shrink: 0; }
+  .step-title { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--white); }
+  .step-desc { font-family: 'Cormorant Garamond', serif; font-size: 0.98rem; font-style: italic; color: var(--white); opacity: 0.6; line-height: 1.7; }
+  .order-cta { display: flex; justify-content: center; }
+  .whatsapp-btn {
+    background: var(--gold);
+    color: var(--black);
+    border: none;
+    padding: 1.1rem 3rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: background 0.3s, transform 0.2s;
+  }
+  .whatsapp-btn:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .whatsapp-icon { width: 16px; height: 16px; fill: var(--black); flex-shrink: 0; }
+
+  /* FOOTER */
+  footer { background: var(--black); padding: 5rem 3rem 2rem; }
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 4rem;
+    max-width: 1400px;
+    margin: 0 auto 4rem;
+    padding-bottom: 4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; letter-spacing: 0.3em; color: var(--white); text-transform: uppercase; margin-bottom: 0.75rem; }
+  .footer-tagline { font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; font-style: italic; color: var(--white); opacity: 0.5; margin-bottom: 2rem; }
+  .footer-social { display: flex; gap: 0.75rem; }
+  .social-link { width: 36px; height: 36px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--white); text-decoration: none; font-size: 0.65rem; opacity: 0.6; transition: opacity 0.3s, border-color 0.3s, color 0.3s; }
+  .social-link:hover { opacity: 1; border-color: var(--gold); color: var(--gold); }
+  .footer-col-title { font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+  .footer-links a { color: var(--white); text-decoration: none; font-size: 0.8rem; opacity: 0.5; transition: opacity 0.3s; }
+  .footer-links a:hover { opacity: 1; }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto; flex-wrap: wrap; gap: 1rem; }
+  .footer-copy { font-size: 0.65rem; color: var(--white); opacity: 0.35; letter-spacing: 0.08em; }
+  .footer-legal { display: flex; gap: 2rem; }
+  .footer-legal a { font-size: 0.65rem; color: var(--white); text-decoration: none; opacity: 0.35; letter-spacing: 0.08em; transition: opacity 0.3s; }
+  .footer-legal a:hover { opacity: 0.8; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 1; transform: scaleY(1); transform-origin: top; }
+    50% { opacity: 0.35; transform: scaleY(0.5); transform-origin: top; }
+  }
+  .reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.9s ease, transform 0.9s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE: TABLET */
+  @media (max-width: 1024px) {
+    nav { padding: 1.25rem 2rem; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 7rem 2rem 5rem; min-height: 100vh; justify-content: center; z-index: 2; }
+    .hero-right { position: absolute; inset: 0; z-index: 0; }
+    .hero-image-placeholder { min-height: 100vh; }
+    .hero-image-wrapper::after { background: linear-gradient(to right, rgba(10,10,10,0.92) 0%, rgba(10,10,10,0.6) 60%, rgba(10,10,10,0.3) 100%); }
+    .hero-scroll { left: 2rem; }
+    .about { grid-template-columns: 1fr; gap: 3.5rem; padding: 6rem 2rem; }
+    .collection { padding: 2rem 2rem 6rem; }
+    .section-header { padding-bottom: 2.5rem; }
+    .product-grid { grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+    .order { padding: 6rem 2rem; }
+    .steps { gap: 1.5rem; }
+    footer { padding: 4rem 2rem 2rem; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+    .footer-top > div:first-child { grid-column: 1 / -1; }
+  }
+
+  /* RESPONSIVE: MOBILE */
+  @media (max-width: 767px) {
+    nav { padding: 1.25rem 1.5rem; }
+    .nav-links { display: none; }
+    .nav-burger { display: flex; }
+    .hero-left { padding: 6rem 1.5rem 5rem; }
+    .hero-sub { max-width: 100%; }
+    .hero-cta { flex-direction: column; align-items: flex-start; }
+    .btn-primary, .btn-ghost { width: 100%; text-align: center; padding: 0.9rem 1.5rem; }
+    .hero-scroll { display: none; }
+    .about { padding: 5rem 1.5rem; gap: 3rem; }
+    .about-stat-grid { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .stat-number { font-size: 2.2rem; }
+    .collection { padding: 1.5rem 1.5rem 5rem; }
+    .section-header { flex-direction: column; align-items: flex-start; gap: 1rem; padding-bottom: 2rem; }
+    .view-all { align-self: flex-start; }
+    .product-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .product-name { font-size: 0.95rem; }
+    .order { padding: 5rem 1.5rem; }
+    .order-sub { margin-bottom: 3rem; }
+    .steps { grid-template-columns: 1fr; gap: 2.5rem; text-align: center; }
+    .whatsapp-btn { width: 100%; justify-content: center; padding: 1rem 1.5rem; }
+    footer { padding: 3.5rem 1.5rem 1.5rem; }
+    .footer-top { grid-template-columns: 1fr; gap: 2.5rem; padding-bottom: 2.5rem; }
+    .footer-top > div:first-child { grid-column: auto; }
+    .footer-bottom { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+    .footer-legal { flex-direction: column; gap: 0.5rem; }
+    .modal { padding: 2rem 1.5rem; }
+    .modal-product-name { font-size: 1.6rem; }
+  }
+
+  /* RESPONSIVE: SMALL MOBILE */
+  @media (max-width: 400px) {
+    .product-grid { grid-template-columns: 1fr; }
+    .hero-title { font-size: 3rem; }
+    .about-stat-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a href="#" class="nav-logo">Velo</a>
+  <ul class="nav-links">
+    <li><a href="#collection">Collection</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#order">Order</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-burger" id="burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#collection" class="menu-link">Collection</a>
+  <a href="#about" class="menu-link">About</a>
+  <a href="#order" class="menu-link">Order</a>
+  <a href="#contact" class="menu-link">Contact</a>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+  <div class="modal">
+    <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+    <p class="modal-eyebrow">Ready to Order</p>
+    <h2 class="modal-product-name" id="modal-name"></h2>
+    <p class="modal-product-detail" id="modal-detail"></p>
+    <p class="modal-product-price" id="modal-price"></p>
+    <div class="modal-divider"></div>
+    <p class="modal-message-label">Your WhatsApp message</p>
+    <div class="modal-message-preview" id="modal-message"></div>
+    <a class="modal-whatsapp-btn" id="modal-wa-link" href="#" target="_blank">
+      <svg class="modal-whatsapp-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg>
+      Open in WhatsApp
+    </a>
+    <p class="modal-note">Tap above to open a pre-filled WhatsApp message</p>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Lagos, Nigeria &mdash; Est. 2026</p>
+    <h1 class="hero-title">Dressed<br>with<br><em>Intention.</em></h1>
+    <p class="hero-sub">Premium women's fashion for those who wear their confidence as quietly as they wear their clothes.</p>
+    <div class="hero-cta">
+      <a href="#collection" class="btn-primary">Shop Collection</a>
+      <a href="#about" class="btn-ghost">Our Story</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-image-wrapper">
+      <img src="hero.jpg" alt="Velo Campaign" style="width:100%;height:100%;max-height:100vh;object-fit:cover;object-position:top;display:block;">
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marquee-item">Premium Fabrics <span class="marquee-dot"></span> Thoughtful Cuts <span class="marquee-dot"></span> Intentional Dressing <span class="marquee-dot"></span> Made in Nigeria <span class="marquee-dot"></span> Premium Fabrics <span class="marquee-dot"></span> Thoughtful Cuts <span class="marquee-dot"></span> Intentional Dressing <span class="marquee-dot"></span> Made in Nigeria <span class="marquee-dot"></span> Premium Fabrics <span class="marquee-dot"></span> Thoughtful Cuts <span class="marquee-dot"></span> Intentional Dressing <span class="marquee-dot"></span> Made in Nigeria <span class="marquee-dot"></span></div>
+    <div class="marquee-item" aria-hidden="true">Premium Fabrics <span class="marquee-dot"></span> Thoughtful Cuts <span class="marquee-dot"></span> Intentional Dressing <span class="marquee-dot"></span> Made in Nigeria <span class="marquee-dot"></span> Premium Fabrics <span class="marquee-dot"></span> Thoughtful Cuts <span class="marquee-dot"></span> Intentional Dressing <span class="marquee-dot"></span> Made in Nigeria <span class="marquee-dot"></span> Premium Fabrics <span class="marquee-dot"></span> Thoughtful Cuts <span class="marquee-dot"></span> Intentional Dressing <span class="marquee-dot"></span> Made in Nigeria <span class="marquee-dot"></span></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="reveal">
+    <p class="about-label">The House of Velo</p>
+    <h2 class="about-title">Fashion is not<br>decoration.<br>It is <em>language.</em></h2>
+    <p class="about-text">Velo was built for the woman who has already decided who she is. Every cut, every fabric, every silhouette is chosen to say what she doesn't have to.</p>
+  </div>
+  <div class="about-stat-grid reveal">
+    <div class="about-stat"><div class="stat-number">40+</div><div class="stat-label">Pieces per season</div></div>
+    <div class="about-stat"><div class="stat-number">100%</div><div class="stat-label">Premium materials</div></div>
+    <div class="about-stat"><div class="stat-number">2</div><div class="stat-label">Collections yearly</div></div>
+    <div class="about-stat"><div class="stat-number">NG</div><div class="stat-label">Proudly Nigerian</div></div>
+  </div>
+</section>
+
+<!-- COLLECTION -->
+<section class="collection" id="collection">
+  <div class="section-header reveal">
+    <div>
+      <p class="section-label">Current Season</p>
+      <h2 class="section-title">The Quiet Power Edit</h2>
+    </div>
+    <a href="#order" class="view-all">View all pieces</a>
+  </div>
+
+  <div class="product-grid">
+    <div class="product-card reveal" data-name="The Onyx Wrap Dress" data-detail="Fluid Crepe — Midi Length" data-price="₦78,000">
+      <div class="product-image">
+        <img src="1.webp" alt="The Onyx Wrap Dress" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div class="product-hover-overlay"><span class="product-hover-label">Order This Piece</span></div>
+        <div class="product-tag">New</div>
+      </div>
+      <div class="product-name">The Onyx Wrap Dress</div>
+      <div class="product-desc">Fluid Crepe &mdash; Midi Length</div>
+      <div class="product-price">&#8358;78,000</div>
+    </div>
+
+    <div class="product-card reveal" style="transition-delay:0.1s;" data-name="Ivory Structured Blazer" data-detail="Italian Wool Blend — Tailored" data-price="₦95,000">
+      <div class="product-image">
+        <img src="2.webp" alt="The Onyx Wrap Dress" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div class="product-hover-overlay"><span class="product-hover-label">Order This Piece</span></div>
+      </div>
+      <div class="product-name">Ivory Structured Blazer</div>
+      <div class="product-desc">Italian Wool Blend &mdash; Tailored</div>
+      <div class="product-price">&#8358;95,000</div>
+    </div>
+
+    <div class="product-card reveal" style="transition-delay:0.2s;" data-name="The Sable Coord Set" data-detail="Silk-Touch Satin — Two Piece" data-price="₦112,000">
+      <div class="product-image">
+        <img src="3.jpg" alt="The Onyx Wrap Dress" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div class="product-hover-overlay"><span class="product-hover-label">Order This Piece</span></div>
+        <div class="product-tag">Bestseller</div>
+      </div>
+      <div class="product-name">The Sable Coord Set</div>
+      <div class="product-desc">Silk-Touch Satin &mdash; Two Piece</div>
+      <div class="product-price">&#8358;112,000</div>
+    </div>
+
+    <div class="product-card reveal" style="transition-delay:0.1s;" data-name="Ecru Wide-Leg Trousers" data-detail="Premium Linen — High Waist" data-price="₦52,000">
+      <div class="product-image">
+       <img src="4.jfif" alt="The Onyx Wrap Dress" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div class="product-hover-overlay"><span class="product-hover-label">Order This Piece</span></div>
+      </div>
+      <div class="product-name">Ecru Wide-Leg Trousers</div>
+      <div class="product-desc">Premium Linen &mdash; High Waist</div>
+      <div class="product-price">&#8358;52,000</div>
+    </div>
+
+    <div class="product-card reveal" style="transition-delay:0.2s;" data-name="Noir Column Gown" data-detail="Stretch Crepe — Floor Length" data-price="₦120,000">
+      <div class="product-image">
+        <img src="5.jfif" alt="The Onyx Wrap Dress" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div class="product-hover-overlay"><span class="product-hover-label">Order This Piece</span></div>
+        <div class="product-tag">New</div>
+      </div>
+      <div class="product-name">Noir Column Gown</div>
+      <div class="product-desc">Stretch Crepe &mdash; Floor Length</div>
+      <div class="product-price">&#8358;120,000</div>
+    </div>
+
+    <div class="product-card reveal" style="transition-delay:0.3s;" data-name="The Dusk Shirt Dress" data-detail="Washed Silk — Knee Length" data-price="₦67,000">
+      <div class="product-image">
+        <img src="6.webp" alt="The Onyx Wrap Dress" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div class="product-hover-overlay"><span class="product-hover-label">Order This Piece</span></div>
+      </div>
+      <div class="product-name">The Dusk Shirt Dress</div>
+      <div class="product-desc">Washed Silk &mdash; Knee Length</div>
+      <div class="product-price">&#8358;67,000</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW TO ORDER -->
+<section class="order" id="order">
+  <div class="order-inner">
+    <div class="reveal">
+      <p class="section-label" style="text-align:center;margin-bottom:1rem;">Simple Process</p>
+      <h2 class="order-title">How to Order</h2>
+      <p class="order-sub">We keep it personal. Every order begins with a conversation.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">01</div>
+        <div class="step-title">Choose Your Piece</div>
+        <p class="step-desc">Browse the collection and tap any item. Available in XS to XL.</p>
+      </div>
+      <div class="step reveal" style="transition-delay:0.15s;">
+        <div class="step-num">02</div>
+        <div class="step-title">Message Us</div>
+        <p class="step-desc">A pre-filled WhatsApp message opens with your chosen piece and price.</p>
+      </div>
+      <div class="step reveal" style="transition-delay:0.3s;">
+        <div class="step-num">03</div>
+        <div class="step-title">Confirm &amp; Receive</div>
+        <p class="step-desc">We confirm availability, you pay, and your order ships within 48 hours.</p>
+      </div>
+    </div>
+    <div class="order-cta reveal">
+      <a href="https://wa.me/2348000000000?text=Hi%20Velo%2C%20I%20would%20like%20to%20browse%20the%20collection" class="whatsapp-btn" target="_blank">
+        <svg class="whatsapp-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        Chat with Us on WhatsApp
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">Velo</div>
+      <p class="footer-tagline">Dressed with intention.</p>
+      <div class="footer-social">
+        <a href="#" class="social-link">IG</a>
+        <a href="#" class="social-link">TW</a>
+        <a href="#" class="social-link">WA</a>
+      </div>
+    </div>
+    <div>
+      <p class="footer-col-title">Navigate</p>
+      <ul class="footer-links">
+        <li><a href="#collection">Collection</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#order">How to Order</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Contact</p>
+      <ul class="footer-links">
+        <li><a href="https://wa.me/2348000000000" target="_blank">WhatsApp</a></li>
+        <li><a href="mailto:hello@velo.ng">hello@velo.ng</a></li>
+        <li><a href="#">Lagos, Nigeria</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">&copy; 2026 Velo. All rights reserved.</p>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const WA_NUMBER = '2348125130782';
+
+  // Nav scroll
+  const nav = document.getElementById('main-nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Burger menu
+  const burger = document.getElementById('burger');
+  const mobileMenu = document.getElementById('mobile-menu');
+  burger.addEventListener('click', () => {
+    burger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+    document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+  });
+  document.querySelectorAll('.menu-link').forEach(link => {
+    link.addEventListener('click', () => {
+      burger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+
+  // Modal
+  const backdrop = document.getElementById('modal-backdrop');
+  const modalName = document.getElementById('modal-name');
+  const modalDetail = document.getElementById('modal-detail');
+  const modalPrice = document.getElementById('modal-price');
+  const modalMessage = document.getElementById('modal-message');
+  const modalWaLink = document.getElementById('modal-wa-link');
+  const modalClose = document.getElementById('modal-close');
+
+  function openModal(name, detail, price) {
+    modalName.textContent = name;
+    modalDetail.textContent = detail;
+    modalPrice.textContent = price;
+    const msg = `Hi Velo, I'd like to order the ${name} (${price}). Please let me know availability and next steps.`;
+    modalMessage.textContent = msg;
+    const encoded = encodeURIComponent(msg);
+    modalWaLink.href = `https://wa.me/${WA_NUMBER}?text=${encoded}`;
+    backdrop.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    backdrop.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('.product-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const name = card.dataset.name;
+      const detail = card.dataset.detail;
+      const price = card.dataset.price;
+      openModal(name, detail, price);
+    });
+  });
+
+  modalClose.addEventListener('click', closeModal);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.08 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
